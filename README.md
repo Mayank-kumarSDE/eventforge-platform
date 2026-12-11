@@ -32,6 +32,19 @@ When a college club, community, or company organizes a free event (hackathon, wo
 
 ---
 
+## Architecture & Design Trade-offs
+
+| Decision | Alternative Considered | Trade-off & Reasoning |
+| :--- | :--- | :--- |
+| **MySQL + Sequelize + `JSON` columns** | MongoDB (NoSQL) | Relational FKs (`Organizations → Events → Tickets → Registrations`) and SQL transactions (`FOR UPDATE` + atomic `UPDATE`) prevent seat overbooking cleanly, while `JSON` columns give NoSQL flexibility for `landing_page_config` and `form_responses`. |
+| **`landing_page_config` as JSON column** | Separate `landing_sections` table | 1-to-1 relationship per event; avoids extra joins and makes reordering/adding/removing heterogeneous sections a single atomic update. Trade-off: less suited for cross-event SQL querying on individual section items. |
+| **Local file storage (`multer` + `uploads/`)** | Cloudinary / AWS S3 | Zero external credentials needed for reviewers running locally. Trade-off: ephemeral disks on PaaS hosts lose local files on redeploy — in production, `upload.middleware.js` can be swapped to S3/Cloudinary. |
+| **`httpOnly` Cookie JWT** | `localStorage` JWT | Protects token from XSS (`document.cookie` cannot read `httpOnly` cookies). Trade-off: requires `GET /auth/me` on mount to restore user state and matching cookie flags on `clearCookie`. |
+| **Graceful Nodemailer fallback** | Failing registration if SMTP is down | Keeps registration flow working locally without SMTP keys or during transient email outages. Trade-off: in production, email delivery should move to a background job queue with retries. |
+| **Client-side QR generation (`qrcode`)** | Backend-generated QR stored on disk | Instant zero-storage PNG ticket download on the confirmation screen without extra server disk I/O. |
+
+---
+
 ## Database Schema & ER Diagram
 
 ```mermaid
