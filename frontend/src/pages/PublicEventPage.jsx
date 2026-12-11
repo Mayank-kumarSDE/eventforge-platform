@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { CheckCircle2, Ticket } from 'lucide-react';
+import { CheckCircle2, Download, Ticket } from 'lucide-react';
+import QRCode from 'qrcode';
 import { getApiErrorMessage } from '../api/client';
 import { getPublicEventApi, registerPublicEventApi } from '../api/public.api';
 import LandingPageRenderer from '../components/LandingPageRenderer';
@@ -21,6 +22,7 @@ export default function PublicEventPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [confirmation, setConfirmation] = useState(null);
+  const [qrDataUrl, setQrDataUrl] = useState('');
 
   useEffect(() => {
     getPublicEventApi(slug)
@@ -61,6 +63,14 @@ export default function PublicEventPage() {
         form_responses: responses,
       });
       setConfirmation(result);
+      const qrPayload = JSON.stringify({
+        registration_code: result.registration_code,
+        event: result.event.title,
+        participant: result.participant_name,
+        ticket: result.ticket_category.name,
+      });
+      const qrUrl = await QRCode.toDataURL(qrPayload, { width: 220, margin: 2 });
+      setQrDataUrl(qrUrl);
     } catch (err) {
       setSubmitError(getApiErrorMessage(err, 'Failed to complete registration'));
     } finally {
@@ -125,6 +135,24 @@ export default function PublicEventPage() {
               <span className="font-medium text-slate-900">{confirmation.event.venue}</span>
             </div>
           </div>
+
+          {qrDataUrl && (
+            <div className="mt-6 flex flex-col items-center">
+              <img
+                src={qrDataUrl}
+                alt="Ticket QR Code"
+                className="h-44 w-44 rounded-xl border border-slate-200 p-2"
+              />
+              <a
+                href={qrDataUrl}
+                download={`ticket-${confirmation.registration_code}.png`}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <Download className="h-4 w-4" />
+                Download Ticket QR
+              </a>
+            </div>
+          )}
 
           <button
             type="button"

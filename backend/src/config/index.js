@@ -28,3 +28,8 @@ export const mailConfig = {
   pass: process.env.SMTP_PASS || '',
   from: process.env.MAIL_FROM || '"Addon Events" <noreply@addonevents.local>',
 };
+
+export const adminConfig = {
+  email: process.env.ADMIN_EMAIL || 'admin@addonevents.local',
+  password: process.env.ADMIN_PASSWORD || 'Admin@12345',
+};
