@@ -157,8 +157,27 @@ npm test
 ### Bonus Features Implemented
 - **Module 4 Bonus**: Two selectable landing page templates (`modern` and `classic`).
 - **Module 8 Bonus**: Downloadable QR code ticket (`PNG`) on the registration confirmation page.
-- **Module 10 Bonus**: Platform Admin Panel (`/admin/login`, `/admin`) to view platform-wide stats, activate/deactivate organizations, and take down events.
-- **Tests**: Automated backend test suite (`node --test`) covering validators, dynamic form helper, JWT/slug/landing-page helpers, and auth/error middleware.
+- **Module 10 Bonus**: Platform Admin Panel (`/admin/login`, `/admin`) to view platform-wide stats, activate/deactivate organizations, take down events, and filter all events by search/status/organization.
+- **Tests**: Automated backend test suite (`node --test`, 15 passing tests) covering validators, dynamic form helper, ticket windows/sold-out logic, JWT/slug/landing-page helpers, and auth/error middleware.
+
+### Engineering Highlights
+- **Race-Condition-Free Seat Booking**: Uses SQL transactions (`SELECT ... FOR UPDATE` on event + atomic `UPDATE ticket_categories SET registered_count = registered_count + 1 WHERE registered_count < quantity`).
+- **Observability & Error Handling**: Winston daily-rotate file logging with per-request `X-Correlation-ID` (`AsyncLocalStorage`) and centralized `AppError` hierarchy.
+- **Clean UX Polish**: Inline registration counts & direct `Participants & Stats` shortcut on Dashboard cards, smart Name/Email/Phone deduplication on the public registration form, and live landing page preview.
+
+---
+
+## Features Skipped & Known Issues
+
+### Optional Bonus Items Skipped
+- Multiple event gallery images & promotional video link (Module 3 bonus)
+- Drag-and-drop section reordering (Module 4 bonus — Up/Down buttons are implemented as permitted)
+- File-upload field type in dynamic form builder (Module 5 bonus)
+- Registrations-over-time chart (Module 9 bonus)
+
+### Known Issues / Limitations
+1. **Stateless JWT on Logout**: Logout clears the `httpOnly` cookie from the browser, but a token copied prior to logout remains valid until expiration (`JWT_EXPIRES_IN`). In production, this can be solved by adding a `token_version` column on `organizations` or a Redis token blacklist.
+2. **Local File Storage**: Uploaded images are stored in `backend/uploads/`, which works out-of-the-box locally but would require Cloudinary/S3 on ephemeral cloud hosts.
 
 ---
 
