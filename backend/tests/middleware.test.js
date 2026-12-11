@@ -62,6 +62,16 @@ test('authenticateAdmin enforces admin role and attaches req.admin', () => {
 
   assert.equal(nextCalled, true);
   assert.equal(req.admin.role, 'admin');
+
+  const bearerReq = {
+    cookies: {},
+    headers: { authorization: `Bearer ${adminToken}` },
+  };
+  let bearerNext = false;
+  authenticateAdmin(bearerReq, {}, () => {
+    bearerNext = true;
+  });
+  assert.equal(bearerNext, true);
 });
 
 test('errorMiddleware formats AppError and generic errors cleanly', () => {
