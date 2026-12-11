@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, Calendar, LogOut, Shield, Users } from 'lucide-react';
+import { Building2, Calendar, LogOut, Search, Shield, Users } from 'lucide-react';
 import {
   adminLogoutApi,
   getAdminOverviewApi,
@@ -14,6 +14,11 @@ export default function AdminDashboardPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [eventFilters, setEventFilters] = useState({
+    search: '',
+    status: '',
+    organizationId: '',
+  });
 
   const loadOverview = () => {
     getAdminOverviewApi()
@@ -175,8 +180,66 @@ export default function AdminDashboardPage() {
 
               {/* All Events */}
               <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-                <div className="border-b border-slate-200 px-5 py-3.5">
+                <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <h2 className="text-base font-bold text-slate-900">All Events</h2>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="relative">
+                      <Search className="absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+                      <input
+                        type="text"
+                        value={eventFilters.search}
+                        onChange={(e) =>
+                          setEventFilters({ ...eventFilters, search: e.target.value })
+                        }
+                        placeholder="Search event or org..."
+                        className="rounded-lg border border-slate-300 py-1.5 pr-3 pl-9 text-sm"
+                      />
+                    </div>
+
+                    <select
+                      value={eventFilters.status}
+                      onChange={(e) =>
+                        setEventFilters({ ...eventFilters, status: e.target.value })
+                      }
+                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                    >
+                      <option value="">All Statuses</option>
+                      <option value="published">Published</option>
+                      <option value="draft">Draft</option>
+                      <option value="closed">Closed</option>
+                      <option value="cancelled">Cancelled</option>
+                    </select>
+
+                    <select
+                      value={eventFilters.organizationId}
+                      onChange={(e) =>
+                        setEventFilters({ ...eventFilters, organizationId: e.target.value })
+                      }
+                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                    >
+                      <option value="">All Organizations</option>
+                      {data.organizations.map((org) => (
+                        <option key={org.id} value={String(org.id)}>
+                          {org.name}
+                        </option>
+                      ))}
+                    </select>
+
+                    {(eventFilters.search ||
+                      eventFilters.status ||
+                      eventFilters.organizationId) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEventFilters({ search: '', status: '', organizationId: '' })
+                        }
+                        className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
@@ -190,24 +253,39 @@ export default function AdminDashboardPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {data.events.map((ev) => (
-                        <tr key={ev.id}>
-                          <td className="px-4 py-3 font-medium text-slate-900">{ev.title}</td>
-                          <td className="px-4 py-3 text-slate-600">{ev.organization?.name}</td>
-                          <td className="px-4 py-3 text-slate-600">{ev.event_date}</td>
-                          <td className="px-4 py-3 capitalize">{ev.status}</td>
-                          <td className="px-4 py-3 text-right">
-                            {ev.status !== 'cancelled' && (
-                              <button
-                                onClick={() => handleTakedown(ev)}
-                                className="rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
-                              >
-                                Take Down
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
+                      {data.events
+                        .filter((ev) => {
+                          const q = eventFilters.search.trim().toLowerCase();
+                          const matchesSearch =
+                            !q ||
+                            ev.title?.toLowerCase().includes(q) ||
+                            ev.organization?.name?.toLowerCase().includes(q) ||
+                            ev.category?.toLowerCase().includes(q);
+                          const matchesStatus =
+                            !eventFilters.status || ev.status === eventFilters.status;
+                          const matchesOrg =
+                            !eventFilters.organizationId ||
+                            String(ev.organization_id) === eventFilters.organizationId;
+                          return matchesSearch && matchesStatus && matchesOrg;
+                        })
+                        .map((ev) => (
+                          <tr key={ev.id}>
+                            <td className="px-4 py-3 font-medium text-slate-900">{ev.title}</td>
+                            <td className="px-4 py-3 text-slate-600">{ev.organization?.name}</td>
+                            <td className="px-4 py-3 text-slate-600">{ev.event_date}</td>
+                            <td className="px-4 py-3 capitalize">{ev.status}</td>
+                            <td className="px-4 py-3 text-right">
+                              {ev.status !== 'cancelled' && (
+                                <button
+                                  onClick={() => handleTakedown(ev)}
+                                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+                                >
+                                  Take Down
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
                 </div>
