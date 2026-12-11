@@ -9,7 +9,8 @@
     "start": "node server.js",
     "server": "nodemon ./server.js",
     "migrate": "sequelize-cli db:migrate",
-    "rollback": "sequelize-cli db:migrate:undo"
+    "rollback": "sequelize-cli db:migrate:undo",
+    "seed": "sequelize-cli db:seed:all"
   },
   "keywords": [],
   "author": "",

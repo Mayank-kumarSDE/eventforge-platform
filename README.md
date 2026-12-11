@@ -203,6 +203,7 @@ cp .env.example .env
 # Update .env with your MySQL credentials (DB_USER, DB_PASSWORD, DB_NAME=addon_event_db) and JWT_SECRET
 npm install
 npm run migrate
+npm run seed
 npm run server
 ```
 Backend runs on `http://localhost:3000`.
@@ -226,7 +227,9 @@ Runs 15 automated tests (`node:test`) covering Zod validators, dynamic form vali
 
 ## Test Credentials
 
-- **Organization Account**: Sign up directly at `http://localhost:5173/signup` (or log in at `/login`).
+- **Organization Account (`/login`)** *(created by `npm run seed`, or register a new org at `/signup`)*:
+  - **Email**: `demo@addonevents.local`
+  - **Password**: `Demo@12345`
 - **Platform Admin Panel (`/admin/login`)**:
   - **Email**: `admin@addonevents.local` *(configurable via `ADMIN_EMAIL` in `backend/.env`)*
   - **Password**: `Admin@12345` *(configurable via `ADMIN_PASSWORD` in `backend/.env`)*
