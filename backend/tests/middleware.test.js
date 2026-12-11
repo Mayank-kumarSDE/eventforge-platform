@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { authenticateOrganization } from '../src/middleware/auth.middleware.js';
 import { authenticateAdmin } from '../src/middleware/adminAuth.middleware.js';
 import errorMiddleware from '../src/middleware/error.middleware.js';
+import { validateRequestQuery } from '../src/validators/index.js';
+import { listEventRegistrationsQuerySchema } from '../src/validators/event.validator.js';
 import { BadRequestError, ForbiddenError, UnauthorizedError } from '../src/utils/errors/app.error.js';
 import { signAuthToken } from '../src/utils/helper/jwt.helper.js';
 
@@ -85,4 +87,19 @@ test('errorMiddleware formats AppError and generic errors cleanly', () => {
   errorMiddleware(new Error('Unexpected crash'), {}, res2, () => {});
   assert.equal(res2.statusCode, 500);
   assert.equal(res2.body.status, 'error');
+});
+
+test('validateRequestQuery works with Express 5 read-only req.query getter', async () => {
+  const req = {};
+  Object.defineProperty(req, 'query', {
+    get() {
+      return { search: 'rahul' };
+    },
+  });
+  const res = createMockRes();
+  let nextCalled = false;
+  await validateRequestQuery(listEventRegistrationsQuerySchema)(req, res, () => {
+    nextCalled = true;
+  });
+  assert.equal(nextCalled, true);
 });

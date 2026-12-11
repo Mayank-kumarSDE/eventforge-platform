@@ -50,16 +50,37 @@ export default function PublicEventPage() {
     });
   };
 
+  const dynamicFields = eventData?.form_fields || [];
+  const nameField = dynamicFields.find(
+    (f) => f.field_type === 'short_text' && f.field_key.includes('name')
+  );
+  const emailField = dynamicFields.find(
+    (f) => f.field_type === 'email' || f.field_key.includes('email')
+  );
+  const phoneField = dynamicFields.find(
+    (f) => f.field_type === 'phone' || f.field_key.includes('phone')
+  );
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError('');
     setSubmitting(true);
     try {
+      const resolvedName = nameField
+        ? responses[nameField.field_key] || participant.participant_name
+        : participant.participant_name;
+      const resolvedEmail = emailField
+        ? responses[emailField.field_key] || participant.participant_email
+        : participant.participant_email;
+      const resolvedPhone = phoneField
+        ? responses[phoneField.field_key] || participant.participant_phone
+        : participant.participant_phone;
+
       const result = await registerPublicEventApi(slug, {
         ticket_category_id: Number(selectedTicketId),
-        participant_name: participant.participant_name,
-        participant_email: participant.participant_email,
-        participant_phone: participant.participant_phone || null,
+        participant_name: resolvedName,
+        participant_email: resolvedEmail,
+        participant_phone: resolvedPhone || null,
         form_responses: responses,
       });
       setConfirmation(result);
@@ -245,50 +266,58 @@ export default function PublicEventPage() {
                 </div>
               </div>
 
-              {/* Core Participant Fields */}
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">
-                    Full Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={participant.participant_name}
-                    onChange={(e) =>
-                      setParticipant({ ...participant, participant_name: e.target.value })
-                    }
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-                  />
+              {/* Core Participant Fields (only shown if not already in dynamic form) */}
+              {(!nameField || !emailField || !phoneField) && (
+                <div className="grid gap-4 sm:grid-cols-3">
+                  {!nameField && (
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">
+                        Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={participant.participant_name}
+                        onChange={(e) =>
+                          setParticipant({ ...participant, participant_name: e.target.value })
+                        }
+                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                      />
+                    </div>
+                  )}
+                  {!emailField && (
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">
+                        Email Address *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={participant.participant_email}
+                        onChange={(e) =>
+                          setParticipant({ ...participant, participant_email: e.target.value })
+                        }
+                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                      />
+                    </div>
+                  )}
+                  {!phoneField && (
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">
+                        Phone Number
+                      </label>
+                      <input
+                        type="text"
+                        value={participant.participant_phone}
+                        onChange={(e) =>
+                          setParticipant({ ...participant, participant_phone: e.target.value })
+                        }
+                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                      />
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">
-                    Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={participant.participant_email}
-                    onChange={(e) =>
-                      setParticipant({ ...participant, participant_email: e.target.value })
-                    }
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">
-                    Phone Number
-                  </label>
-                  <input
-                    type="text"
-                    value={participant.participant_phone}
-                    onChange={(e) =>
-                      setParticipant({ ...participant, participant_phone: e.target.value })
-                    }
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-                  />
-                </div>
-              </div>
+              )}
 
               {/* Dynamic Form Fields */}
               {(eventData.form_fields || []).length > 0 && (

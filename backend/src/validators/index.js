@@ -13,7 +13,9 @@ const createValidator = (source) => (schema) => {
   return async (req, res, next) => {
     try {
       const parsed = await schema.parseAsync(req[source]);
-      req[source] = parsed;
+      if (source !== 'query') {
+        req[source] = parsed;
+      }
       next();
     } catch (err) {
       if (err instanceof ZodError) {
