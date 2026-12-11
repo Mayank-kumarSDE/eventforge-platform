@@ -2,6 +2,8 @@
 
 A full-stack, multi-tenant **Event Management & Registration** platform where organizations sign up, create events, design custom no-code landing pages, build dynamic registration forms, manage free ticket categories with strict capacity limits, publish public event links, and manage participants from a dashboard.
 
+**Demo Video**: [Watch Full Walkthrough (Google Drive)](https://drive.google.com/file/d/1jhTmy8cqGrJNmp_S2Pjltji0A8aRr-vS/view?usp=sharing)
+
 ---
 
 ## Project Purpose & Problem It Solves
