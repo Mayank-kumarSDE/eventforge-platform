@@ -34,14 +34,35 @@ When a college club, community, or company organizes a free event (hackathon, wo
 
 ## Architecture & Design Trade-offs
 
-| Decision | Alternative Considered | Trade-off & Reasoning |
-| :--- | :--- | :--- |
-| **MySQL + Sequelize + `JSON` columns** | MongoDB (NoSQL) | Relational FKs (`Organizations → Events → Tickets → Registrations`) and SQL transactions (`FOR UPDATE` + atomic `UPDATE`) prevent seat overbooking cleanly, while `JSON` columns give NoSQL flexibility for `landing_page_config` and `form_responses`. |
-| **`landing_page_config` as JSON column** | Separate `landing_sections` table | 1-to-1 relationship per event; avoids extra joins and makes reordering/adding/removing heterogeneous sections a single atomic update. Trade-off: less suited for cross-event SQL querying on individual section items. |
-| **Local file storage (`multer` + `uploads/`)** | Cloudinary / AWS S3 | Zero external credentials needed for reviewers running locally. Trade-off: ephemeral disks on PaaS hosts lose local files on redeploy — in production, `upload.middleware.js` can be swapped to S3/Cloudinary. |
-| **`httpOnly` Cookie JWT** | `localStorage` JWT | Protects token from XSS (`document.cookie` cannot read `httpOnly` cookies). Trade-off: requires `GET /auth/me` on mount to restore user state and matching cookie flags on `clearCookie`. |
-| **Graceful Nodemailer fallback** | Failing registration if SMTP is down | Keeps registration flow working locally without SMTP keys or during transient email outages. Trade-off: in production, email delivery should move to a background job queue with retries. |
-| **Client-side QR generation (`qrcode`)** | Backend-generated QR stored on disk | Instant zero-storage PNG ticket download on the confirmation screen without extra server disk I/O. |
+### 1. MySQL + Sequelize + `JSON` Columns *(vs. MongoDB)*
+- **Alternative Considered**: NoSQL document database (MongoDB)
+- **Why We Chose This**: Strict relational foreign keys (`Organizations → Events → Tickets → Registrations`) and SQL transactions (`FOR UPDATE` + atomic `UPDATE`) prevent seat overbooking cleanly.
+- **Trade-off**: Slightly more schema setup upfront via migrations, balanced by using native `JSON` columns for flexible `landing_page_config` and `form_responses`.
+
+### 2. `landing_page_config` as a `JSON` Column *(vs. Separate `landing_sections` Table)*
+- **Alternative Considered**: Normalized `landing_sections` table with multiple child tables
+- **Why We Chose This**: Each event has a 1-to-1 landing page, so storing `template`, `theme`, `hero`, and `sections` together avoids extra joins and makes reordering/adding/removing sections a single atomic update.
+- **Trade-off**: Less suited for cross-event SQL queries on individual speakers or sponsors.
+
+### 3. Local File Storage via Multer *(vs. Cloudinary / AWS S3)*
+- **Alternative Considered**: Cloud object storage (S3 / Cloudinary)
+- **Why We Chose This**: Zero external API keys required—reviewers can clone and run the project locally out-of-the-box.
+- **Trade-off**: Ephemeral disks on PaaS hosts lose local files on redeploy; in production, `upload.middleware.js` can be swapped to S3/Cloudinary.
+
+### 4. `httpOnly` Cookie JWT *(vs. `localStorage` JWT)*
+- **Alternative Considered**: Storing JWT in browser `localStorage`
+- **Why We Chose This**: Protects tokens from XSS attacks (`document.cookie` cannot read `httpOnly` cookies).
+- **Trade-off**: Requires `GET /api/v1/auth/me` on mount to restore session state and matching cookie flags on `res.clearCookie()`.
+
+### 5. Graceful Nodemailer Fallback *(vs. Blocking Registration on SMTP Failure)*
+- **Alternative Considered**: Failing the registration request if email sending fails
+- **Why We Chose This**: Keeps local testing working even without SMTP credentials and prevents transient email outages from blocking attendees.
+- **Trade-off**: In production, email delivery should be offloaded to a background job queue (e.g., BullMQ + Redis) with retries.
+
+### 6. Client-Side QR Generation (`qrcode`) *(vs. Server-Stored QR Images)*
+- **Alternative Considered**: Generating and saving QR PNGs on the backend
+- **Why We Chose This**: Instant PNG ticket download on the confirmation screen with zero extra server disk I/O.
+- **Trade-off**: QR code is generated on the client after confirmation rather than embedded as a file attachment in the email.
 
 ---
 
