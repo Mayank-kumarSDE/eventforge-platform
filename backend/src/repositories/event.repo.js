@@ -58,7 +58,15 @@ export async function deleteEventInstance(event) {
 export async function getDashboardEventStatsAndLists(organizationId) {
   const today = new Date().toISOString().slice(0, 10);
 
-  const [totalEvents, activeEvents, upcomingEvents, pastEvents] = await Promise.all([
+  const includeTickets = [
+    {
+      model: TicketCategory,
+      as: 'ticketCategories',
+      attributes: ['quantity', 'registered_count'],
+    },
+  ];
+
+  const [totalEvents, activeEvents, upcomingRaw, pastRaw] = await Promise.all([
     Event.count({ where: { organization_id: organizationId } }),
     Event.count({ where: { organization_id: organizationId, status: 'published' } }),
     Event.findAll({
@@ -67,6 +75,7 @@ export async function getDashboardEventStatsAndLists(organizationId) {
         event_date: { [Op.gte]: today },
         status: { [Op.ne]: 'cancelled' },
       },
+      include: includeTickets,
       order: [
         ['event_date', 'ASC'],
         ['start_time', 'ASC'],
@@ -77,6 +86,7 @@ export async function getDashboardEventStatsAndLists(organizationId) {
         organization_id: organizationId,
         event_date: { [Op.lt]: today },
       },
+      include: includeTickets,
       order: [
         ['event_date', 'DESC'],
         ['start_time', 'DESC'],
@@ -84,11 +94,24 @@ export async function getDashboardEventStatsAndLists(organizationId) {
     }),
   ]);
 
+  const enrichEventStats = (ev) => {
+    const plain = ev.get({ plain: true });
+    const categories = plain.ticketCategories || [];
+    const registeredCount = categories.reduce((sum, c) => sum + (c.registered_count || 0), 0);
+    const totalCapacity = categories.reduce((sum, c) => sum + (c.quantity || 0), 0);
+    delete plain.ticketCategories;
+    return {
+      ...plain,
+      registrations_count: registeredCount,
+      total_capacity: plain.max_registrations ?? totalCapacity,
+    };
+  };
+
   return {
     totalEvents,
     activeEvents,
-    upcomingEvents,
-    pastEvents,
+    upcomingEvents: upcomingRaw.map(enrichEventStats),
+    pastEvents: pastRaw.map(enrichEventStats),
   };
 }
 

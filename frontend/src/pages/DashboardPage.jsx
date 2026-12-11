@@ -178,10 +178,15 @@ export default function DashboardPage() {
                                 <MapPin className="h-3.5 w-3.5" />
                                 {ev.mode === 'online' ? 'Online' : ev.venue}
                               </span>
+                              <span className="inline-flex items-center gap-1 font-medium text-indigo-600">
+                                <Users className="h-3.5 w-3.5" />
+                                {ev.registrations_count ?? 0}
+                                {ev.total_capacity ? ` / ${ev.total_capacity}` : ''} registered
+                              </span>
                             </div>
                           </div>
 
-                          <div className="flex shrink-0 items-center gap-2">
+                          <div className="flex flex-wrap shrink-0 items-center gap-2">
                             {(ev.status === 'published' || ev.status === 'closed') && (
                               <Link
                                 to={`/event/${ev.slug}`}
@@ -192,6 +197,13 @@ export default function DashboardPage() {
                                 Public Page
                               </Link>
                             )}
+                            <Link
+                              to={`/events/${ev.id}/manage?tab=participants`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                            >
+                              <Users className="h-3.5 w-3.5" />
+                              Participants &amp; Stats
+                            </Link>
                             <Link
                               to={`/events/${ev.id}/manage`}
                               className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"

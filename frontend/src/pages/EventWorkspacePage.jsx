@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, Copy, ExternalLink, Globe, Trash2 } from 'lucide-react';
 import { getApiErrorMessage } from '../api/client';
 import {
@@ -26,8 +26,12 @@ const TABS = [
 export default function EventWorkspacePage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = TABS.some((t) => t.id === searchParams.get('tab'))
+    ? searchParams.get('tab')
+    : 'landing';
   const [event, setEvent] = useState(null);
-  const [activeTab, setActiveTab] = useState('landing');
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusError, setStatusError] = useState('');
@@ -198,7 +202,10 @@ export default function EventWorkspacePage() {
                   {TABS.map((tab) => (
                     <button
                       key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setSearchParams({ tab: tab.id });
+                      }}
                       className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
                         activeTab === tab.id
                           ? 'bg-indigo-600 text-white'
