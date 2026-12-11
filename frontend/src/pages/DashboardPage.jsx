@@ -156,33 +156,42 @@ export default function DashboardPage() {
                           key={ev.id}
                           className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
                         >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2.5">
-                              <h3 className="truncate text-base font-semibold text-slate-900">
-                                {ev.title}
-                              </h3>
-                              <span
-                                className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                                  STATUS_BADGES[ev.status] || 'bg-slate-100 text-slate-700'
-                                }`}
-                              >
-                                {ev.status}
-                              </span>
-                            </div>
-                            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                              <span className="inline-flex items-center gap-1">
-                                <Calendar className="h-3.5 w-3.5" />
-                                {ev.event_date} • {ev.start_time?.slice(0, 5)}
-                              </span>
-                              <span className="inline-flex items-center gap-1">
-                                <MapPin className="h-3.5 w-3.5" />
-                                {ev.mode === 'online' ? 'Online' : ev.venue}
-                              </span>
-                              <span className="inline-flex items-center gap-1 font-medium text-indigo-600">
-                                <Users className="h-3.5 w-3.5" />
-                                {ev.registrations_count ?? 0}
-                                {ev.total_capacity ? ` / ${ev.total_capacity}` : ''} registered
-                              </span>
+                          <div className="flex min-w-0 items-center gap-3.5">
+                            {ev.logo_url && (
+                              <img
+                                src={ev.logo_url}
+                                alt={ev.title}
+                                className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 object-cover"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2.5">
+                                <h3 className="truncate text-base font-semibold text-slate-900">
+                                  {ev.title}
+                                </h3>
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
+                                    STATUS_BADGES[ev.status] || 'bg-slate-100 text-slate-700'
+                                  }`}
+                                >
+                                  {ev.status}
+                                </span>
+                              </div>
+                              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                                <span className="inline-flex items-center gap-1">
+                                  <Calendar className="h-3.5 w-3.5" />
+                                  {ev.event_date} • {ev.start_time?.slice(0, 5)}
+                                </span>
+                                <span className="inline-flex items-center gap-1">
+                                  <MapPin className="h-3.5 w-3.5" />
+                                  {ev.mode === 'online' ? 'Online' : ev.venue}
+                                </span>
+                                <span className="inline-flex items-center gap-1 font-medium text-indigo-600">
+                                  <Users className="h-3.5 w-3.5" />
+                                  {ev.registrations_count ?? 0}
+                                  {ev.total_capacity ? ` / ${ev.total_capacity}` : ''} registered
+                                </span>
+                              </div>
                             </div>
                           </div>
 

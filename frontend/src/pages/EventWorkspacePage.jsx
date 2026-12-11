@@ -118,17 +118,26 @@ export default function EventWorkspacePage() {
               {/* Header & Publish Bar */}
               <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <h1 className="text-2xl font-bold text-slate-900">{event.title}</h1>
-                      <span className="rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-semibold capitalize text-indigo-700">
-                        {event.status}
-                      </span>
+                  <div className="flex items-center gap-3.5">
+                    {event.logo_url && (
+                      <img
+                        src={event.logo_url}
+                        alt={event.title}
+                        className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 object-cover"
+                      />
+                    )}
+                    <div>
+                      <div className="flex items-center gap-3">
+                        <h1 className="text-2xl font-bold text-slate-900">{event.title}</h1>
+                        <span className="rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-semibold capitalize text-indigo-700">
+                          {event.status}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {event.event_date} • {event.start_time?.slice(0, 5)} –{' '}
+                        {event.end_time?.slice(0, 5)} • {event.venue}
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {event.event_date} • {event.start_time?.slice(0, 5)} –{' '}
-                      {event.end_time?.slice(0, 5)} • {event.venue}
-                    </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5">
